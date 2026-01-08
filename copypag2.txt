@@ -1,0 +1,1278 @@
+import 'dart:convert';
+import 'package:agriy_yeapp3clicks/view/screen/Create_farm.dart';
+import 'package:agriy_yeapp3clicks/view/screen/Create_farmer.dart';
+import 'package:agriy_yeapp3clicks/view/screen/Page1.dart';
+import 'package:agriy_yeapp3clicks/view/screen/EditFarmer.dart';
+import 'package:agriy_yeapp3clicks/view/screen/login_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:loading_indicator/loading_indicator.dart';
+import 'package:mysql1/mysql1.dart';
+import 'package:curved_navigation_bar/curved_navigation_bar.dart';
+import 'package:http/http.dart' as http;
+import 'package:google_fonts/google_fonts.dart';
+
+class Page2 extends StatefulWidget {
+  @override
+  State<Page2> createState() => _Page2State();
+
+}
+
+class _Page2State extends State<Page2> {
+
+  TabController? _tabController;
+  @override
+  void dispose() {
+    _tabController?.dispose();
+    super.dispose();
+  }
+  @override
+  void initState() {
+    get_ids();
+    get_entites();
+
+    // TODO: implement initState
+    super.initState();
+  }
+
+  int _currentIndex = 0;
+
+  int selectedpage = 0;
+  final data = {};
+  int count = 0;
+  int idcount = 0;
+  List ldata = [];
+  List lid = [];
+
+  void get_entites() async {
+    var url = Uri.parse("https://api.yemaneat.com/getentites.php");
+    var headers = {'Accept': '*/*'};
+    var request = http.MultipartRequest('POST', url);
+    request.headers.addAll(headers);
+    var res = await request.send();
+    var response = await http.Response.fromStream(res);
+    count = jsonDecode(response.body).length;
+    ldata.clear();
+    for (int i = 0; i < count; i++) {
+      //data.addAll(jsonDecode(response.body)[i]);
+
+      ldata.add(jsonDecode(response.body)[i]);
+    }
+
+    print(ldata[1]["e24"]);
+    setState(() {});
+    //data.addAll(jsonDecode(response.body)[0]);
+    // print(data["e7"]);
+    //String? test = data["e7"];
+    // print(test);
+    //print(jsonDecode(response.body)[0]["e1"]);
+  }
+
+  void get_ids() async {
+    var url = Uri.parse("https://api.yemaneat.com/getid.php");
+    var headers = {'Accept': '*/*'};
+    var request = http.MultipartRequest('POST', url);
+    request.headers.addAll(headers);
+    var res = await request.send();
+    var response = await http.Response.fromStream(res);
+    idcount = jsonDecode(response.body).length;
+    lid.clear();
+    for (int i = 0; i < idcount; i++) {
+      //data.addAll(jsonDecode(response.body)[i]);
+
+      lid.add(jsonDecode(response.body)[i]);
+    }
+
+    print(lid[1]["e24"]);
+    data.addAll(jsonDecode(response.body)[0]);
+    print(data["e7"]);
+    String? test = data["e7"];
+    print(test);
+    print(jsonDecode(response.body)[0]["e1"]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (ldata.isEmpty || lid.isEmpty) {
+      return Scaffold(
+
+        appBar: AppBar(
+          backgroundColor: Colors.green,
+          title: Text('الرئيسية 2',
+            style: GoogleFonts.cairo(
+              color: Color.fromRGBO(153, 153, 153, 1),
+              fontSize: 18),),
+          iconTheme: IconThemeData(color: Colors.white),
+          leading: IconButton(
+            icon: Icon(Icons.person),
+            onPressed: () {
+              // إجراء عند النقر على زر الملف الشخصي
+            },
+            // foregroundColor: Colors.black,
+          ),
+          // actions: [
+          //   IconButton(
+          //     icon: Icon(Icons.map),
+          //     onPressed: () {
+          //       // إجراء عند النقر على زر تحديد الخريطة
+          //     },
+          //   ),
+          // ],
+        ),
+        endDrawer: Drawer(
+          child: ListView(
+            children: [
+              ListTile(
+                leading: Icon(Icons.person),
+                title: Text('البروفايل'),
+                onTap: () {
+                  // إجراء عند النقر على البروفايل
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.list),
+                title: Text('السجلات الزراعية'),
+                onTap: () {
+                  // إجراء عند النقر على السجلات الزراعية
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.email),
+                title: Text('تواصل معنا'),
+                onTap: () {
+                  // إجراء عند النقر على تواصل معنا
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.support),
+                title: Text('الدعم'),
+                onTap: () {
+                  // إجراء عند النقر على الدعم
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.settings),
+                title: Text('الإعدادات'),
+                onTap: () {
+                  // إجراء عند النقر على الإعدادات
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.logout),
+                title: Text('تسجيل الخروج'),
+                onTap: () {
+                  // إجراء عند النقر على تسجيل الخروج
+                },
+              ),
+            ],
+          ),
+        ),
+        body: Center(
+          child: Container(
+            width: 150,
+            height: 150,
+            child: LoadingIndicator(
+              colors: [Colors.blue, Colors.green, Colors.red],
+              indicatorType: Indicator.ballRotateChase,
+              strokeWidth: 3,
+              pause: false,
+              // pathBackgroundColor: Colors.black45,
+            ),
+          ),
+        ),
+      );
+    } else {
+      return Scaffold(
+        appBar: AppBar(
+          backgroundColor: Colors.green,
+          title: Text('الرئيسية 2',
+            style: GoogleFonts.cairo(
+                color: Color.fromRGBO(255, 255, 255, 1.0),
+                fontSize: 18),),
+          iconTheme: IconThemeData(color: Colors.white),
+          leading: IconButton(
+            icon: Icon(Icons.person),
+            onPressed: () {
+              // إجراء عند النقر على زر الملف الشخصي
+            },
+            // foregroundColor: Colors.black,
+          ),
+          // actions: [
+          //   IconButton(
+          //     icon: Icon(Icons.map),
+          //     onPressed: () {
+          //       // إجراء عند النقر على زر تحديد الخريطة
+          //     },
+          //   ),
+          // ],
+        ),
+        endDrawer: Drawer(
+          child: ListView(
+            children: [
+              ListTile(
+                leading: Icon(Icons.person),
+                title: Text('البروفايل'),
+                onTap: () {
+                  // إجراء عند النقر على البروفايل
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.list),
+                title: Text('السجلات الزراعية'),
+                onTap: () {
+                  // إجراء عند النقر على السجلات الزراعية
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.email),
+                title: Text('تواصل معنا'),
+                onTap: () {
+                  // إجراء عند النقر على تواصل معنا
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.support),
+                title: Text('الدعم'),
+                onTap: () {
+                  // إجراء عند النقر على الدعم
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.settings),
+                title: Text('الإعدادات'),
+                onTap: () {
+                  // إجراء عند النقر على الإعدادات
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.logout),
+                title: Text('تسجيل الخروج'),
+                onTap: () {
+                  // إجراء عند النقر على تسجيل الخروج
+                },
+              ),
+            ],
+          ),
+        ),
+        body: Column(
+          children: [
+            // Row(
+            //   mainAxisAlignment: MainAxisAlignment.spaceAround,
+            //   children: [
+            //     IconButton(
+            //       icon: Icon(Icons.map),
+            //       onPressed: () {
+            //         // إجراء عند النقر على زر الخريطة
+            //       },
+            //     ),
+            //     IconButton(
+            //       icon: Icon(Icons.person),
+            //       onPressed: () {
+            //         // إجراء عند النقر على زر الملف الشخصي
+            //       },
+            //     ),
+            //   ],
+            // ),
+            Expanded(
+              child: DefaultTabController(
+                length: 6, // تم تعديل القيمة إلى 5 بدلاً من 6
+                child: Column(
+                  children: [
+                    TabBar(
+                      tabs: [
+                        Tab(
+                          child: Text(
+                            'المعالم',
+                            style: GoogleFonts.cairo(
+                              color: Color.fromRGBO(153, 153, 153, 1),
+                              fontSize: 14,fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        Tab(
+                          child: Text(
+                            'الارشاد',
+                            style: GoogleFonts.cairo(
+                              color: Color.fromRGBO(153, 153, 153, 1),
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        Tab(
+                          child: Text(
+                            'السجلات',
+                            style: GoogleFonts.cairo(
+                              color: Color.fromRGBO(153, 153, 153, 1),
+
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                        Tab(
+                          child: Text(
+                            'المزارع',
+                            style: GoogleFonts.cairo(
+                              color: Color.fromRGBO(153, 153, 153, 1),
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        Tab(
+                          child: Text(
+                            'المزارعين',
+                            style: GoogleFonts.cairo(
+                              color: Color.fromRGBO(153, 153, 153, 1),
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    // First Tab
+
+                    Expanded(
+                      child: TabBarView(
+                        children: [
+                          //المعالم
+                          Column(
+                            children: [
+                              Row(
+                                children: [
+                                  Spacer(), // إضافة فضاء مرن بين DropdownButton وIconButton
+                                  IconButton(
+                                    onPressed: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(builder: (context) => Createfarmer()),
+                                      );
+                                    },
+                                    icon: Container(
+                                      width: 120,
+                                      height: 40,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Colors.black,
+                                      ),
+                                      child: Stack(
+                                        alignment: Alignment.center,
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Icon(Icons.add, color: Colors.white),
+                                              SizedBox(width: 5),
+                                              // Text(
+                                              //   'إضافة جديد',
+                                              //   style: TextStyle(color: Colors.white),
+                                              // ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Expanded(
+                                child:ListView.builder(
+                                  itemCount: count,
+                                  itemBuilder: (context, index) {
+                                    return Padding(
+                                      padding: EdgeInsets.only(
+                                          top: 9, left: 9, right: 9),
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                            color: Colors.white,
+                                            width: 1.0,
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.white38
+                                                  .withOpacity(0.5),
+                                              spreadRadius: 2,
+                                              blurRadius: 5,
+                                              offset: Offset(0, 3),
+                                            ),
+                                          ],
+                                          borderRadius:
+                                              BorderRadius.circular(4),
+                                        ),
+                                        child: Padding(
+                                          padding: EdgeInsets.all(8),
+                                          child: ListTile(
+                                              tileColor: Colors.grey[100],
+                                              subtitle: Column(
+                                                children: [
+                                                  Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .spaceBetween,
+                                                    children: [
+                                                      PopupMenuButton(
+                                                        itemBuilder: (context) => [
+                                                          PopupMenuItem(
+                                                            child: ListTile(
+                                                              leading: Icon(Icons.info),
+                                                              title: Text('معلومات'),
+                                                              onTap: () {
+                                                                // إجراء يتم تنفيذه عند النقر على رابط المعلومات
+                                                              },
+                                                            ),
+                                                          ),
+                                                          PopupMenuItem(
+                                                            child: ListTile(
+                                                              leading: Icon(Icons.edit),
+                                                              title: Text('تعديل'),
+                                                              onTap: () {
+                                                                // إجراء يتم تنفيذه عند النقر على رابط التعديل
+                                                              },
+                                                            ),
+                                                          ),
+                                                          PopupMenuItem(
+                                                            child: ListTile(
+                                                              leading: Icon(Icons.delete),
+                                                              title: Text('حذف'),
+                                                              onTap: () {
+                                                                // إجراء يتم تنفيذه عند النقر على رابط الحذف
+                                                              },
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      Container(
+                                                        width: MediaQuery.of(
+                                                                    context)
+                                                                .size
+                                                                .width /
+                                                            3,
+                                                        padding:
+                                                            EdgeInsets.only(
+                                                                bottom: 6),
+                                                        child: Text(
+                                                          'e5 : ${ldata[index]["e5"]}',
+                                                          style: TextStyle(
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      //SizedBox(width: 60),
+                                                      Container(
+                                                        width: MediaQuery.of(
+                                                                    context)
+                                                                .size
+                                                                .width /
+                                                            3,
+                                                        padding:
+                                                            EdgeInsets.only(
+                                                                bottom: 8),
+                                                        child: Text(
+                                                          'e2 : ${ldata[index]["e2"]}',
+                                                          style: TextStyle(
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              )),
+                                        ),
+                                      ),
+                                    );
+                                  }),),
+                            ],
+                          ),
+                          //السجلات
+                          Column(
+                            children: [
+                              Row(
+                                children: [
+                                  Spacer(), // إضافة فضاء مرن بين DropdownButton وIconButton
+                                  IconButton(
+                                    onPressed: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(builder: (context) => Createfarmer()),
+                                      );
+                                    },
+                                    icon: Container(
+                                      width: 120,
+                                      height: 40,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Colors.black,
+                                      ),
+                                      child: Stack(
+                                        alignment: Alignment.center,
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Icon(Icons.add, color: Colors.white),
+                                              SizedBox(width: 2),
+                                              // Text(
+                                              //   'إضافة جديد',
+                                              //   style: TextStyle(color: Colors.white),
+                                              // ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Expanded(
+                                child: ListView.builder(
+                                    itemCount: count,
+                                    itemBuilder: (context, index) {
+                                      return Padding(
+                                        padding: EdgeInsets.only(
+                                            top: 9, left: 9, right: 9),
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            border: Border.all(
+                                              color: Colors.white,
+                                              width: 1.0,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.white38
+                                                    .withOpacity(0.5),
+                                                spreadRadius: 2,
+                                                blurRadius: 5,
+                                                offset: Offset(0, 3),
+                                              ),
+                                            ],
+                                            borderRadius:
+                                                BorderRadius.circular(4),
+                                          ),
+                                          child: Padding(
+                                            padding: EdgeInsets.all(8),
+                                            child: ListTile(
+                                                tileColor: Colors.grey[100],
+                                                subtitle: Column(
+                                                  children: [
+                                                    Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .spaceBetween,
+                                                      children: [
+                                                        PopupMenuButton(
+                                                          itemBuilder: (context) => [
+                                                            PopupMenuItem(
+                                                              child: ListTile(
+                                                                leading: Icon(Icons.info),
+                                                                title: Text('معلومات'),
+                                                                onTap: () {
+                                                                  // إجراء يتم تنفيذه عند النقر على رابط المعلومات
+                                                                },
+                                                              ),
+                                                            ),
+                                                            PopupMenuItem(
+                                                              child: ListTile(
+                                                                leading: Icon(Icons.edit),
+                                                                title: Text('تعديل'),
+                                                                onTap: () {
+                                                                  // إجراء يتم تنفيذه عند النقر على رابط التعديل
+                                                                },
+                                                              ),
+                                                            ),
+                                                            PopupMenuItem(
+                                                              child: ListTile(
+                                                                leading: Icon(Icons.delete),
+                                                                title: Text('حذف'),
+                                                                onTap: () {
+                                                                  // إجراء يتم تنفيذه عند النقر على رابط الحذف
+                                                                },
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                        Container(
+                                                          width: MediaQuery.of(
+                                                                      context)
+                                                                  .size
+                                                                  .width /
+                                                              3,
+                                                          padding:
+                                                              EdgeInsets.only(
+                                                                  bottom: 6),
+                                                          child: Text(
+                                                            'e19 : ${ldata[index]["e19"]}',
+                                                            style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        //SizedBox(width: 60),
+                                                        Container(
+                                                          width: MediaQuery.of(
+                                                                      context)
+                                                                  .size
+                                                                  .width /
+                                                              3,
+                                                          padding:
+                                                              EdgeInsets.only(
+                                                                  bottom: 8),
+                                                          child: Text(
+                                                            'e6 : ${ldata[index]["e6"]}',
+                                                            style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ],
+                                                )),
+                                          ),
+                                        ),
+                                      );
+                                    }),
+                              ),
+                            ],
+                          ),
+                          //الارشاد
+                          Column(
+                            children: [
+                              Row(
+                                children: [
+                                  Spacer(), // إضافة فضاء مرن بين DropdownButton وIconButton
+                                  IconButton(
+                                    icon: Icon(Icons.add),
+                                    onPressed: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (context) => Createfarmer()),
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
+                              Expanded(
+                                child: ListView.builder(
+                                    itemCount: count,
+                                    itemBuilder: (context, index) {
+                                      return Padding(
+                                        padding: EdgeInsets.only(
+                                            top: 9, left: 9, right: 9),
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            border: Border.all(
+                                              color: Colors.white,
+                                              width: 1.0,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.white38
+                                                    .withOpacity(0.5),
+                                                spreadRadius: 2,
+                                                blurRadius: 5,
+                                                offset: Offset(0, 3),
+                                              ),
+                                            ],
+                                            borderRadius:
+                                                BorderRadius.circular(4),
+                                          ),
+                                          child: Padding(
+                                            padding: EdgeInsets.all(1),
+                                            child: ListTile(
+                                                tileColor: Colors.grey[100],
+                                                subtitle: Column(
+                                                  children: [
+                                                    Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .spaceBetween,
+                                                      children: [
+                                                        PopupMenuButton(
+                                                          itemBuilder: (context) => [
+                                                            PopupMenuItem(
+                                                              child: ListTile(
+                                                                leading: Icon(Icons.info),
+                                                                title: Text('معلومات'),
+                                                                onTap: () {
+                                                                  // إجراء يتم تنفيذه عند النقر على رابط المعلومات
+                                                                },
+                                                              ),
+                                                            ),
+                                                            PopupMenuItem(
+                                                              child: ListTile(
+                                                                leading: Icon(Icons.edit),
+                                                                title: Text('تعديل'),
+                                                                onTap: () {
+                                                                  // إجراء يتم تنفيذه عند النقر على رابط التعديل
+                                                                },
+                                                              ),
+                                                            ),
+                                                            PopupMenuItem(
+                                                              child: ListTile(
+                                                                leading: Icon(Icons.delete),
+                                                                title: Text('حذف'),
+                                                                onTap: () {
+                                                                  // إجراء يتم تنفيذه عند النقر على رابط الحذف
+                                                                },
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                        Container(
+                                                          width: MediaQuery.of(
+                                                                      context)
+                                                                  .size
+                                                                  .width /
+                                                              3,
+                                                          padding:
+                                                              EdgeInsets.only(
+                                                                  bottom: 6),
+                                                          child: Text(
+                                                            'e2 : ${ldata[index]["e2"]}',
+                                                            style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        //SizedBox(width: 60),
+                                                        Container(
+                                                          width: MediaQuery.of(
+                                                                      context)
+                                                                  .size
+                                                                  .width /
+                                                              3,
+                                                          padding:
+                                                              EdgeInsets.only(
+                                                                  bottom: 8),
+                                                          child: Text(
+                                                            'e16 : ${ldata[index]["e16"]}',
+                                                            style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .spaceBetween,
+                                                      children: [
+                                                        Container(
+                                                          width: MediaQuery.of(
+                                                                      context)
+                                                                  .size
+                                                                  .width /
+                                                              3,
+                                                          padding:
+                                                              EdgeInsets.only(
+                                                                  bottom: 6),
+                                                          child: Text(
+                                                            'e7 : ${ldata[index]["e7"]}',
+                                                            style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        //SizedBox(width: 60),
+                                                        Container(
+                                                          width: MediaQuery.of(
+                                                                      context)
+                                                                  .size
+                                                                  .width /
+                                                              3,
+                                                          padding:
+                                                              EdgeInsets.only(
+                                                                  bottom: 8),
+                                                          child: Text(
+                                                            'e11 : ${ldata[index]["e11"]}',
+                                                            style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ],
+                                                )),
+                                          ),
+                                        ),
+                                      );
+                                    }),
+                              ),
+                            ],
+                          ),
+                          //المزارع
+                          Column(
+                            children: [
+                              Row(
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 8.0),
+                                    child: DropdownButton(
+                                      items: [
+                                        DropdownMenuItem(
+                                          value: 'Option 1',
+                                          child: Text('Option 1'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'Option 2',
+                                          child: Text('Option 2'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'Option 3',
+                                          child: Text('Option 3'),
+                                        ),
+                                      ],
+                                      onChanged: (value) {
+                                        // معالجة تغيير القيمة في القائمة المنسدلة
+                                        // يمكنك تحديد وظيفة لهنا
+                                      },
+                                      hint: Text(' الموسم الزراعي '),
+                                    ),
+                                  ),
+                                  Spacer(), // إضافة فضاء مرن بين DropdownButton وIconButton
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 16),
+                                    child: IconButton(
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(builder: (context) => CreateFarm()),
+                                        );
+                                      },
+                                      icon: Container(
+                                        width: 120,
+                                        height: 40,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: Colors.black,
+                                        ),
+                                        child: Stack(
+                                          alignment: Alignment.center,
+                                          children: [
+                                            Row(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Icon(Icons.add, color: Colors.white),
+                                                SizedBox(width: 2),
+                                                // Text(
+                                                //   'إضافة جديد',
+                                                //   style: TextStyle(color: Colors.white),
+                                                // ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Expanded(
+                                child: ListView.builder(
+                                  itemCount: count,
+                                  itemBuilder: (context, index) {
+                                    return Padding(
+
+                                      padding: EdgeInsets.only(
+                                          top: 9, left: 9, right: 9),
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                            color: Colors.white,
+                                            width: 1.0,
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.white38
+                                                  .withOpacity(0.5),
+                                              spreadRadius: 2,
+                                              blurRadius: 5,
+                                              offset: Offset(0, 3),
+                                            ),
+                                          ],
+                                          borderRadius:
+                                          BorderRadius.circular(4),
+                                        ),
+
+                                        child: Padding(
+                                          padding: EdgeInsets.all(8),
+                                          child: ListTile(
+                                    tileColor: Colors.grey[100],
+                                    subtitle: Column(
+                                            children: [
+
+                                              Row(
+                                                mainAxisAlignment:
+                                                MainAxisAlignment
+                                                    .spaceBetween,
+                                                children: [
+                                                  PopupMenuButton(
+                                                    itemBuilder: (context) => [
+                                                      PopupMenuItem(
+                                                        child: ListTile(
+                                                          leading: Icon(Icons.info),
+                                                          title: Text('معلومات'),
+                                                          onTap: () {
+                                                            // إجراء يتم تنفيذه عند النقر على رابط المعلومات
+                                                          },
+                                                        ),
+                                                      ),
+                                                      PopupMenuItem(
+                                                        child: ListTile(
+                                                          leading: Icon(Icons.edit),
+                                                          title: Text('تعديل'),
+                                                          onTap: () {
+                                                            Navigator.push(
+                                                              context,
+                                                              MaterialPageRoute(builder: (context) =>  Page2()),
+                                                            );
+                                                            // إجراء يتم تنفيذه عند النقر على رابط التعديل
+                                                          },
+                                                        ),
+                                                      ),
+                                                      PopupMenuItem(
+                                                        child: ListTile(
+                                                          leading: Icon(Icons.delete),
+                                                          title: Text('حذف'),
+                                                          onTap: () {
+                                                            // إجراء يتم تنفيذه عند النقر على رابط الحذف
+                                                          },
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  Container(
+                                                    width:
+                                                    MediaQuery.of(context)
+                                                        .size
+                                                        .width /
+                                                        3,
+                                                    padding: EdgeInsets.only(
+                                                        bottom: 6),
+                                                    child: Text(
+                                                      'e8 : ${ldata[index]["e8"]}',
+                                                      style: GoogleFonts.cairo(
+                                                          color: Color.fromRGBO(
+                                                              5, 4, 4, 1.0),
+                                                          fontSize: 18),
+                                                    ),
+                                                  ),
+                                                  Container(
+                                                    width:
+                                                    MediaQuery.of(context)
+                                                        .size
+                                                        .width /
+                                                        3,
+                                                    padding: EdgeInsets.only(
+                                                        bottom: 8),
+                                                    child: Text(
+                                                      'e2 : ${ldata[index]["e2"]}',
+                                                      style: TextStyle(
+                                                        fontWeight:
+                                                        FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              Row(
+                                                mainAxisAlignment:
+                                                MainAxisAlignment
+                                                    .spaceBetween,
+                                                children: [
+                                                  Container(
+                                                    width:
+                                                    MediaQuery.of(context)
+                                                        .size
+                                                        .width /
+                                                        3,
+                                                    padding: EdgeInsets.only(
+                                                        bottom: 8),
+                                                    child: Text(
+                                                      'e10 : ${ldata[index]["e10"]}',
+                                                      style: TextStyle(
+                                                        fontWeight:
+                                                        FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  Container(
+                                                    width:
+                                                    MediaQuery.of(context)
+                                                        .size
+                                                        .width /
+                                                        3,
+                                                    padding: EdgeInsets.only(
+                                                        bottom: 8),
+                                                    child: Text(
+                                                      'e3 : ${ldata[index]["e3"]}',
+                                                      style: TextStyle(
+                                                        fontWeight:
+                                                        FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              Row(
+                                                mainAxisAlignment:
+                                                MainAxisAlignment
+                                                    .spaceBetween,
+                                                children: [
+                                                  Container(
+                                                    width:
+                                                    MediaQuery.of(context)
+                                                        .size
+                                                        .width /
+                                                        3,
+                                                  ),
+                                                  Container(
+                                                    width:
+                                                    MediaQuery.of(context)
+                                                        .size
+                                                        .width /
+                                                        3,
+                                                    padding: EdgeInsets.only(
+                                                        bottom: 8),
+                                                    child: Text(
+                                                      'e13 : ${ldata[index]["e13"]}',
+                                                      style: TextStyle(
+                                                        fontWeight:
+                                                        FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                          //  المزارعين
+                          Column(
+                            children: [
+                              Row(
+                                children: [
+                                  Spacer(), // إضافة فضاء مرن بين DropdownButton وIconButton
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 12),
+                                    child: IconButton(
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(builder: (context) => const Createfarmer()),
+                                        );
+                                      },
+                                      icon: Container(
+                                        width: 120,
+                                        height: 40,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: Colors.black,
+                                        ),
+                                        child: Stack(
+                                          alignment: Alignment.center,
+                                          children: [
+                                            Row(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Icon(Icons.add, color: Colors.white),
+                                                SizedBox(width: 2),
+                                                // Text(
+                                                //   'إضافة جديد',
+                                                //   style: TextStyle(color: Colors.white),
+                                                // ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Expanded(
+                                child: ListView.builder(
+                                  itemCount: idcount,
+                                  itemBuilder: (context, index) {
+                                    return Padding(
+                                      padding: EdgeInsets.only(top: 9, left: 9, right: 9),
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                            color: Colors.white,
+                                            width: 1.0,
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.white38.withOpacity(0.5),
+                                              spreadRadius: 2,
+                                              blurRadius: 5,
+                                              offset: Offset(0, 3),
+                                            ),
+                                          ],
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                        child: Padding(
+                                          padding: EdgeInsets.all(8),
+                                          child: ListTile(
+                                            tileColor: Colors.grey[100],
+                                            subtitle: Column(
+                                              children: [
+                                                Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    PopupMenuButton(
+                                                      itemBuilder: (context) => [
+                                                        PopupMenuItem(
+                                                          child: ListTile(
+                                                            leading: Icon(Icons.info),
+                                                            title: Text('معلومات'),
+                                                            onTap: () {
+                                                              // إجراء يتم تنفيذه عند النقر على رابط المعلومات
+                                                            },
+                                                          ),
+                                                        ),
+                                                        PopupMenuItem(
+                                                          child: ListTile(
+                                                            leading: Icon(Icons.edit),
+                                                            title: Text('تعديل'),
+                                                            onTap: () {
+                                                              // إجراء يتم تنفيذه عند النقر على رابط التعديل
+                                                            },
+                                                          ),
+                                                        ),
+                                                        PopupMenuItem(
+                                                          child: ListTile(
+                                                            leading: Icon(Icons.delete),
+                                                            title: Text('حذف'),
+                                                            onTap: () {
+                                                              // إجراء يتم تنفيذه عند النقر على رابط الحذف
+                                                            },
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+
+                                                    Container(
+                                                      padding: EdgeInsets.only(bottom: 8),
+                                                      child: Text(
+                                                        'الرقم : ${lid[index]["id2"]}',
+                                                        style: TextStyle(
+                                                          fontWeight: FontWeight.bold,
+                                                        ),
+                                                      ),
+                                                    ),
+
+                                                    Container(
+                                                      padding: EdgeInsets.only(bottom: 6),
+                                                      child: Text(
+                                                        'اسم المزارع : ${lid[index]["e2"]}',
+
+                                                        style: TextStyle(
+                                                          fontWeight: FontWeight.bold,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    // Container(
+                                                    //   padding: EdgeInsets.only(bottom: 8),
+                                                    //   child: Text(
+                                                    //     'id3 : ${lid[index]["id3"]}',
+                                                    //     style: TextStyle(
+                                                    //       fontWeight: FontWeight.bold,
+                                                    //     ),
+                                                    //   ),
+                                                    // ),
+
+
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        bottomNavigationBar: CurvedNavigationBar(
+          backgroundColor: Colors.green,
+          color: Colors.white,
+          onTap: (index) {
+            if (index == 0) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => LoginScreen()),
+              );
+            } else if (index == 1) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => Page1()),
+              ); // افعل شيئًا عند النقر على الرمز الثاني
+            } else if (index == 2) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => Page1()),
+              );
+            } else if (index == 3) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => Page1()),
+              );
+            } else if (index == 4) {
+              // افعل شيئًا عند النقر على الرمز الخامس
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => Page2()),
+              );
+            }
+          },
+          items: <Widget>[
+            Image.asset('assets/images/1.png', width: 44, height: 44),
+            Image.asset('assets/images/img_nav_16x18.png', width: 24, height: 24),
+            Image.asset('assets/images/img_nav_1.png', width: 24, height: 24),
+            Image.asset('assets/images/img_nav_20x20.png', width: 24, height: 24),
+            Image.asset('assets/images/img_user_1.png', width: 24, height: 24),
+          ],
+        ),
+      );
+    }
+  }
+}
+
